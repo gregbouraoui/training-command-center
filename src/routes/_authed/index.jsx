@@ -75,7 +75,9 @@ function DashboardPage() {
       }
     : null;
 
-  const longestRun = weeks.length ? Math.max(0, ...data.longRuns.map((item) => item.planned_miles)) : 0;
+  const longest = data.longRuns?.length
+    ? data.longRuns.reduce((best, item) => (item.planned_miles > best.planned_miles ? item : best), data.longRuns[0])
+    : null;
 
   const stats = [
     { label: "Days to race", value: daysUntilRace(), unit: "days", hint: "Feb 27, 2027 · Moab, Utah" },
@@ -91,7 +93,12 @@ function DashboardPage() {
       unit: "mi",
       hint: `${miles(data.totals.completed)} mi logged`,
     },
-    { label: "Longest run", value: miles(longestRun), unit: "mi", hint: "Race day, week 10" },
+    {
+      label: "Longest run",
+      value: miles(longest?.planned_miles || 0),
+      unit: "mi",
+      hint: longest ? `Week ${longest.week_number} Saturday long run` : "No long runs planned",
+    },
   ];
 
   return (

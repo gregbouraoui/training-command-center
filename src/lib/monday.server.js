@@ -243,7 +243,9 @@ function mapWorkout(item, weeks) {
   const values = columnMap(item);
   const date = toDate(find(values, ["date"], ["date", "day"]));
   const notes = find(values, ["notes"], ["notes", "note"]);
-  const locationText = `${find(values, ["location"], ["location", "where", "place"])} ${item.name ?? ""} ${notes}`.toLowerCase();
+  // Only the title and an explicit location column decide the station — the notes
+  // talk about Moab all block long, and that must not move a Chicago run to Utah.
+  const locationText = `${find(values, ["location"], ["location", "where", "place"])} ${item.name ?? ""}`.toLowerCase();
 
   return {
     monday_item_id: String(item.id),

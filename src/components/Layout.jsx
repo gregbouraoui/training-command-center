@@ -22,7 +22,7 @@ function NavLinks({ compact = false, pathname }) {
                 : "text-muted-foreground hover:bg-accent hover:text-foreground",
             )}
           >
-            <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Icon className={cn("h-4 w-4 shrink-0", compact && "hidden")} strokeWidth={1.75} aria-hidden="true" />
             <span className="whitespace-nowrap">{label}</span>
           </Link>
         );

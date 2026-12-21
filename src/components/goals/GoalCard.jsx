@@ -13,7 +13,8 @@ export default function GoalCard({ goal }) {
         ? Math.min(100, Math.max(0, Math.round((current / target) * 100)))
         : 0;
 
-  const detail = goal.target_text || goal.description;
+  const detail =
+    goal.target_text && goal.target_text !== goal.title ? goal.target_text : goal.description || "";
   const measure = target > 0 ? `${miles(current)} / ${miles(target)}${goal.unit ? ` ${goal.unit}` : ""}` : null;
 
   return (

@@ -9,6 +9,7 @@ import WorkoutRow from "@/components/workouts/WorkoutRow";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listWorkouts, runConditions } from "@/lib/server-fns";
+import { isRun } from "@/lib/workout-meta";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authed/workouts")({
@@ -51,6 +52,7 @@ function WorkoutsPage() {
 
   const workouts = data?.workouts || [];
   const visibleKey = workouts
+    .filter(isRun)
     .slice(0, VISIBLE_CONDITIONS)
     .map((workout) => workout.id)
     .join(",");

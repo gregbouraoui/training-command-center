@@ -26,7 +26,7 @@ function PlanPage() {
       <PageTitle
         eyebrow="10-week block"
         title="Training plan"
-        description="Volume builds through three base weeks, a cutback, a five-week build into the peak, then a two-week taper into Moab."
+        description="Ten weeks from the first easy run to the Moab start line, exactly as it sits on the Training Plan board."
       />
 
       <div className="mb-4">

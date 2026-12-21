@@ -1,6 +1,6 @@
 import ConditionsInline from "@/components/workouts/ConditionsInline";
 import { formatRunDate, miles, parseRunDate } from "@/lib/race";
-import { STATUS_BADGE, STATUS_LABELS, TYPE_BADGE, TYPE_LABELS } from "@/lib/workout-meta";
+import { STATUS_BADGE, STATUS_LABELS, TYPE_BADGE, TYPE_LABELS, isRun } from "@/lib/workout-meta";
 import { cn } from "@/lib/utils";
 
 export default function WorkoutRow({ workout, condition, loading }) {
@@ -36,9 +36,11 @@ export default function WorkoutRow({ workout, condition, loading }) {
           {workout.terrain ? <span className="truncate">{workout.terrain}</span> : null}
         </div>
 
-        <div className="mt-1.5">
-          <ConditionsInline entry={condition} loading={loading} />
-        </div>
+        {isRun(workout) ? (
+          <div className="mt-1.5">
+            <ConditionsInline entry={condition} loading={loading} />
+          </div>
+        ) : null}
       </div>
 
       <div className="col-span-2 flex items-center justify-between gap-2 sm:col-span-1 sm:flex-col sm:items-end">
