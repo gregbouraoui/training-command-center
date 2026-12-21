@@ -33,8 +33,8 @@
   "selected_workspace_skill_ids": [],
   "model": "automatic",
   "whatsapp_greeting": "Hi, this is Ultra Coach. Ask me about your synced plan or the forecast for an upcoming run.",
-  "telegram_greeting": null,
-  "line_greeting": null,
+  "telegram_greeting": "",
+  "line_greeting": "",
   "memory_config": {
     "enabled": true,
     "scope": "both",
