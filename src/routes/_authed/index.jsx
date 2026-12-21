@@ -162,6 +162,10 @@ function DashboardPage() {
           </div>
         </>
       )}
+
+      <footer className="pt-2 text-center font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground/60">
+        Training Command Center · v1.1 · data synced from monday.com
+      </footer>
     </div>
   );
 }
