@@ -1,5 +1,5 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -26,6 +26,7 @@ function DashboardPage() {
   const router = useRouter();
   const syncMondayFn = useServerFn(syncMonday);
   const runConditionsFn = useServerFn(runConditions);
+  const queryClient = useQueryClient();
 
   const [conditionEntry, setConditionEntry] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -38,8 +39,11 @@ function DashboardPage() {
     mutationFn: () => syncMondayFn(),
     onSuccess: async (result) => {
       if (result?.ok) {
-        const count = (result.totals?.created || 0) + (result.totals?.updated || 0);
-        toast.success(`Synced ${count} items from monday`);
+        const created = result.totals?.created || 0;
+        const updated = result.totals?.updated || 0;
+        toast.success(`Synced ${created + updated} items from monday: ${created} new, ${updated} updated`);
+        // Every page reads training data through its own query, so clear them all.
+        await queryClient.invalidateQueries();
         await router.invalidate();
       } else {
         toast.error(result?.error || "The monday sync failed");

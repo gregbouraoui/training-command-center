@@ -243,22 +243,26 @@ function mapWorkout(item, weeks) {
   const values = columnMap(item);
   const date = toDate(find(values, ["date"], ["date", "day"]));
   const notes = find(values, ["notes"], ["notes", "note"]);
+  const typeText = find(values, ["type"], ["type", "session"]);
   // Only the title and an explicit location column decide the station — the notes
   // talk about Moab all block long, and that must not move a Chicago run to Utah.
+  // The board has no Location column: every training run is Chicago, and only the
+  // race itself (Type "Race") is run in Moab.
   const locationText = `${find(values, ["location"], ["location", "where", "place"])} ${item.name ?? ""}`.toLowerCase();
+  const isRace = /race/i.test(`${typeText} ${item.name ?? ""}`);
 
   return {
     monday_item_id: String(item.id),
     title: item.name || "Workout",
     date,
     week_number: weekNumberFromName(item.name) ?? weekForDate(date, weeks),
-    type: normalizeType(find(values, ["type"], ["type", "session"]), item.name),
+    type: normalizeType(typeText, item.name),
     status: normalizeStatus(find(values, ["status"], ["status", "state"])),
     planned_miles:
       toNumber(find(values, ["planned distance (mi)"], ["planned distance", "planned"], ["date", "duration"])) ?? 0,
     completed_miles:
       toNumber(find(values, ["actual distance (mi)"], ["actual distance", "actual"], ["date", "duration"])) ?? 0,
-    location: /moab|utah|slickrock/.test(locationText) ? "moab" : "chicago",
+    location: isRace || /moab|utah|slickrock/.test(locationText) ? "moab" : "chicago",
     terrain: find(values, ["surface"], ["surface", "terrain", "route"]),
     notes,
   };

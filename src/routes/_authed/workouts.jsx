@@ -40,6 +40,8 @@ function WorkoutsPage() {
   const { data, isFetching } = useQuery({
     queryKey: ["workouts", type, status, debouncedSearch],
     queryFn: () => listWorkoutsFn({ data: { type, status, search: debouncedSearch } }),
+    // A sync can land new sessions while this page is cached; always read fresh.
+    refetchOnMount: "always",
   });
 
   const forecast = useMutation({
