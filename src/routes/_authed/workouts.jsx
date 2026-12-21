@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -8,9 +8,10 @@ import WorkoutFilters from "@/components/workouts/WorkoutFilters";
 import WorkoutRow from "@/components/workouts/WorkoutRow";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { listWorkouts, runConditions } from "@/lib/server-fns";
+import { listWorkouts, markWorkoutCompleted, runConditions } from "@/lib/server-fns";
 import { isRun } from "@/lib/workout-meta";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authed/workouts")({
   head: () => ({ meta: [{ title: "Workouts · Moab 50" }] }),
@@ -28,6 +29,8 @@ function WorkoutsPage() {
 
   const listWorkoutsFn = useServerFn(listWorkouts);
   const runConditionsFn = useServerFn(runConditions);
+  const markCompleteFn = useServerFn(markWorkoutCompleted);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search), 300);
@@ -48,6 +51,19 @@ function WorkoutsPage() {
         return next;
       });
     },
+  });
+
+  const complete = useMutation({
+    mutationFn: (workout) => markCompleteFn({ data: { workoutId: workout.id } }),
+    onSuccess: async (result) => {
+      if (result?.ok) {
+        toast.success(`Marked ${result.label} on monday`);
+        await queryClient.invalidateQueries({ queryKey: ["workouts"] });
+      } else {
+        toast.error(result?.error || "The monday update failed");
+      }
+    },
+    onError: (error) => toast.error(error?.message || "The monday update failed"),
   });
 
   const workouts = data?.workouts || [];
@@ -119,6 +135,8 @@ function WorkoutsPage() {
               workout={workout}
               condition={conditions[workout.id]}
               loading={forecast.isPending && !conditions[workout.id]}
+              onComplete={(item) => complete.mutate(item)}
+              completing={complete.isPending && complete.variables?.id === workout.id}
             />
           ))
         )}

@@ -354,3 +354,67 @@ export async function syncMondayBoards(base44) {
     };
   }
 }
+
+const BOARD_COLUMNS_QUERY = `query ($ids: [ID!]) {
+  boards(ids: $ids) {
+    columns { id title type settings_str }
+  }
+}`;
+
+const CHANGE_COLUMN_VALUE = `mutation ($board: ID!, $item: ID!, $column: String!, $value: JSON!) {
+  change_column_value(board_id: $board, item_id: $item, column_id: $column, value: $value) { id }
+}`;
+
+/** Label names a status column offers, in both the color and status settings shapes. */
+function statusLabels(settingsStr) {
+  try {
+    const labels = JSON.parse(settingsStr || "{}")?.labels;
+    if (Array.isArray(labels)) return labels.map((label) => label?.name).filter(Boolean);
+    if (labels && typeof labels === "object") return Object.values(labels).filter((label) => typeof label === "string");
+  } catch {
+    // A column whose settings do not parse simply has no labels to choose from.
+  }
+  return [];
+}
+
+/**
+ * Set the Workouts board's status column to its completed label for one item.
+ * Only that column is written; everything else on the item is left alone.
+ * Throws with a readable message when the board, column or label is missing.
+ */
+export async function setMondayItemCompleted(itemId) {
+  const token = secrets.get("MONDAY_API_TOKEN");
+  if (!token) {
+    throw new Error("No monday.com API token yet. Add MONDAY_API_TOKEN in Settings → Secrets, then try again.");
+  }
+  if (!itemId) {
+    throw new Error("This workout is not linked to a monday item, so there is no status to update.");
+  }
+
+  const data = await mondayRequest(token, BOARD_COLUMNS_QUERY, { ids: [BOARD_IDS.workouts] });
+  const columns = data?.boards?.[0]?.columns ?? [];
+  const column =
+    columns.find((entry) => ["color", "status"].includes(String(entry.type)) && /status|state/i.test(entry.title || "")) ||
+    columns.find((entry) => /status|state/i.test(entry.title || ""));
+
+  if (!column) throw new Error("The Workouts board has no status column to update.");
+
+  const labels = statusLabels(column.settings_str);
+  const label = labels.find((name) => /complet|done|finish/i.test(name));
+  if (!label) {
+    throw new Error(
+      `The "${column.title}" column on the Workouts board has no completed label${
+        labels.length ? ` (it offers: ${labels.join(", ")})` : ""
+      }. Add one there, then try again.`,
+    );
+  }
+
+  await mondayRequest(token, CHANGE_COLUMN_VALUE, {
+    board: BOARD_IDS.workouts,
+    item: String(itemId),
+    column: column.id,
+    value: JSON.stringify({ label }),
+  });
+
+  return { label, column: column.title };
+}

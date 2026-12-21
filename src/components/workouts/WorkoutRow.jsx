@@ -1,9 +1,10 @@
 import ConditionsInline from "@/components/workouts/ConditionsInline";
+import { Checkbox } from "@/components/ui/checkbox";
 import { formatRunDate, miles, parseRunDate } from "@/lib/race";
 import { STATUS_BADGE, STATUS_LABELS, TYPE_BADGE, TYPE_LABELS, isRun } from "@/lib/workout-meta";
 import { cn } from "@/lib/utils";
 
-export default function WorkoutRow({ workout, condition, loading }) {
+export default function WorkoutRow({ workout, condition, loading, onComplete, completing }) {
   const date = parseRunDate(workout.date);
   const weekday = date ? formatRunDate(workout.date, { weekday: true }).split(",")[0] : "";
   const day = date ? String(date.getUTCDate()) : "–";
@@ -44,14 +45,38 @@ export default function WorkoutRow({ workout, condition, loading }) {
       </div>
 
       <div className="col-span-2 flex items-center justify-between gap-2 sm:col-span-1 sm:flex-col sm:items-end">
-        <span
+        <label
           className={cn(
-            "rounded-full px-2 py-0.5 font-mono text-[8.5px] uppercase tracking-[0.12em]",
-            STATUS_BADGE[workout.status] || STATUS_BADGE.planned,
+            "flex items-center gap-1.5 text-[10px]",
+            workout.status === "completed"
+              ? "text-primary"
+              : "cursor-pointer text-muted-foreground hover:text-foreground",
           )}
         >
-          {STATUS_LABELS[workout.status] || "Planned"}
-        </span>
+          <Checkbox
+            checked={workout.status === "completed"}
+            disabled={workout.status === "completed" || completing}
+            onCheckedChange={(checked) => {
+              if (checked) onComplete(workout);
+            }}
+            aria-label={`Mark ${workout.title} completed`}
+          />
+          <span className="whitespace-nowrap">
+            {completing ? "Saving…" : workout.status === "completed" ? "Completed" : "Mark complete"}
+          </span>
+        </label>
+
+        {workout.status !== "completed" ? (
+          <span
+            className={cn(
+              "rounded-full px-2 py-0.5 font-mono text-[8.5px] uppercase tracking-[0.12em]",
+              STATUS_BADGE[workout.status] || STATUS_BADGE.planned,
+            )}
+          >
+            {STATUS_LABELS[workout.status] || "Planned"}
+          </span>
+        ) : null}
+
         {workout.status === "completed" && Number(workout.completed_miles) > 0 ? (
           <span className="font-mono text-[10px] tabular-nums text-primary">{miles(workout.completed_miles)} mi done</span>
         ) : null}

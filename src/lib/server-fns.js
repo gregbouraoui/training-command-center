@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
-import { syncMondayBoards } from "@/lib/monday.server";
+import { setMondayItemCompleted, syncMondayBoards } from "@/lib/monday.server";
 import {
   chicagoToday,
   fetchRunConditions,
@@ -189,14 +189,39 @@ export const getGoals = createServerFn({ method: "GET" })
     return { goals: asItems(result), today: chicagoToday() };
   });
 
+/** Coach and admin edit training data; athletes are read-only. */
+const canEditTraining = (user) =>
+  user?.role === "admin" || (user?.access_role ?? user?.data?.access_role) === "coach";
+
 export const syncMonday = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .handler(({ context }) => {
-    const access = context.user.access_role ?? context.user.data?.access_role;
-    if (context.user.role !== "admin" && access !== "coach") {
+    if (!canEditTraining(context.user)) {
       return { ok: false, error: "Only a coach or an admin can sync the plan from monday." };
     }
     return syncMondayBoards(context.getBase44());
+  });
+
+/** Mark one workout complete: the monday status column first, then the local record. */
+export const markWorkoutCompleted = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ workoutId: z.string().max(64) }))
+  .handler(async ({ data, context }) => {
+    if (!canEditTraining(context.user)) {
+      return { ok: false, error: "Only a coach or an admin can mark a workout complete." };
+    }
+
+    const base44 = context.getBase44();
+    const workout = await base44.entities.Workout.get(data.workoutId).catch(() => null);
+    if (!workout) return { ok: false, error: "That workout is no longer available." };
+
+    try {
+      const { label } = await setMondayItemCompleted(workout.monday_item_id);
+      await base44.entities.Workout.update(workout.id, { status: "completed" });
+      return { ok: true, status: "completed", label };
+    } catch (error) {
+      return { ok: false, error: error?.message || "The monday update failed." };
+    }
   });
 
 /**
