@@ -422,3 +422,29 @@ export async function setMondayItemCompleted(itemId) {
 
   return { label, column: column.title };
 }
+
+const CHANGE_SIMPLE_COLUMN_VALUE = `mutation ($board: ID!, $item: ID!, $column: String!, $value: String!) {
+  change_simple_column_value(board_id: $board, item_id: $item, column_id: $column, value: $value) { id }
+}`;
+
+/** The Workouts board's "Weather snapshot" text column. */
+export const WEATHER_SNAPSHOT_COLUMN = "text_mma81qbz";
+
+/**
+ * Write one line of weather text to a Workouts item's "Weather snapshot" column.
+ * change_simple_column_value touches only the column it is given.
+ */
+export async function setMondayWeatherSnapshot(itemId, text) {
+  const token = secrets.get("MONDAY_API_TOKEN");
+  if (!token) throw new Error("No monday.com API token yet. Add MONDAY_API_TOKEN in Settings → Secrets.");
+  if (!itemId || !text) return { ok: false };
+
+  await mondayRequest(token, CHANGE_SIMPLE_COLUMN_VALUE, {
+    board: BOARD_IDS.workouts,
+    item: String(itemId),
+    column: WEATHER_SNAPSHOT_COLUMN,
+    value: text,
+  });
+
+  return { ok: true };
+}

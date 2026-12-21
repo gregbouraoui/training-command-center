@@ -1,5 +1,6 @@
 import { CloudSun, Droplets, RefreshCw, Wind } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ageLabel, asOfLabel, sourceLabel } from "@/lib/weather-format";
 import { cn } from "@/lib/utils";
 
 const BADGE = {
@@ -38,6 +39,12 @@ export default function ConditionsCard({ run, conditions, status = "unavailable"
           <p className="mt-0.5 text-[11px] text-muted-foreground">
             {run.dateLabel} · {conditions?.location_label || run.location_label} · 05:00–07:00 CT
           </p>
+          {conditions?.fetched_at ? (
+            <p className="mt-0.5 font-mono text-[8.5px] uppercase tracking-[0.14em] text-muted-foreground/70">
+              {sourceLabel(conditions.source)} · as of {asOfLabel(conditions.fetched_at)}
+              {status === "cached" ? ` · cached ${ageLabel(conditions.fetched_at)}` : ""}
+            </p>
+          ) : null}
         </div>
         <span className={cn("shrink-0 rounded-full px-2 py-0.5 font-mono text-[8.5px] uppercase tracking-[0.14em]", badge.className)}>
           {badge.label}
@@ -83,7 +90,9 @@ export default function ConditionsCard({ run, conditions, status = "unavailable"
       )}
 
       <div className="mt-4 flex items-center justify-between gap-3 border-t border-border/60 pt-3">
-        <p className="text-[10px] leading-snug text-muted-foreground">{message || "Open-Meteo · hourly 05:00–07:00"}</p>
+        <p className="text-[10px] leading-snug text-muted-foreground">
+          {message || `${sourceLabel(conditions?.source)} · hourly 05:00–07:00`}
+        </p>
         <Button
           type="button"
           variant="ghost"

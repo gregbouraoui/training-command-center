@@ -1,14 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
-import { setMondayItemCompleted, syncMondayBoards } from "@/lib/monday.server";
-import {
-  chicagoToday,
-  fetchRunConditions,
-  forecastPendingMessage,
-  isForecastable,
-  resolveLocation,
-} from "@/lib/weather.server";
+import { setMondayItemCompleted, setMondayWeatherSnapshot, syncMondayBoards } from "@/lib/monday.server";
+import { ageLabel, asOfLabel, snapshotText, sourceLabel } from "@/lib/weather-format";
+import { chicagoToday, fetchConditionsForTargets, resolveLocation } from "@/lib/weather.server";
 
 const asItems = (result) => (Array.isArray(result) ? result : (result?.items ?? []));
 
@@ -17,17 +12,28 @@ const RUN_TYPES = ["long_run", "easy_run", "tempo", "intervals", "recovery"];
 
 const byWeekNumber = (a, b) => (a.week_number || 0) - (b.week_number || 0);
 
-function formatCachedAt(iso) {
-  if (!iso) return "";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString("en-US", {
-    timeZone: "America/Chicago",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+const SNAPSHOT_INTERVAL_MS = 3 * 60 * 60 * 1000;
+
+/**
+ * Mirror each live forecast onto its monday item's "Weather snapshot" column.
+ * One run is written at most every three hours, and only when the line changed,
+ * so a page refresh never turns into a burst of monday writes.
+ */
+async function pushWeatherSnapshots(entries) {
+  await Promise.allSettled(
+    entries.map(async ({ workout, conditions }) => {
+      const text = snapshotText(conditions);
+      if (!text) return;
+
+      const lastAt = Date.parse(conditions.snapshot_at || "");
+      const due = !Number.isFinite(lastAt) || Date.now() - lastAt > SNAPSHOT_INTERVAL_MS;
+      if (!due || conditions.snapshot_text === text) return;
+
+      await setMondayWeatherSnapshot(workout.monday_item_id, text);
+      conditions.snapshot_text = text;
+      conditions.snapshot_at = new Date().toISOString();
+    }),
+  );
 }
 
 function pickRunFields(workout) {
@@ -225,9 +231,10 @@ export const markWorkoutCompleted = createServerFn({ method: "POST" })
   });
 
 /**
- * Open-Meteo conditions for the 05:00–07:00 Central window of each requested run.
- * Results are cached on the Workout record, so a failed or out-of-horizon request
- * still answers with the last data that was stored.
+ * Conditions for the 05:00–07:00 Central window of each requested run.
+ * Each station is fetched once for the whole window, the National Weather Service
+ * backs up Open-Meteo, and every result is cached on the Workout record (and mirrored
+ * to the monday "Weather snapshot" column), so a failed call still answers with data.
  */
 export const runConditions = createServerFn({ method: "POST" })
   .middleware([requireUser])
@@ -241,47 +248,40 @@ export const runConditions = createServerFn({ method: "POST" })
     const loaded = await Promise.all(
       data.workoutIds.map((id) => base44.entities.Workout.get(id).catch(() => null)),
     );
-    const workouts = loaded.filter(Boolean);
+    const workouts = loaded.filter((workout) => workout?.date);
 
-    const groups = new Map();
-    for (const workout of workouts) {
-      if (!workout.date) continue;
-      const station = resolveLocation(workout.location);
-      const key = `${workout.date}|${station.key}`;
-      if (!groups.has(key)) groups.set(key, { date: workout.date, location: station.key });
-    }
-
-    const outcomes = new Map();
-    for (const [key, group] of [...groups.entries()].slice(0, 12)) {
-      if (!isForecastable(group.date, today)) {
-        outcomes.set(key, { status: "unavailable", message: forecastPendingMessage(group.date, today) });
-        continue;
-      }
-      try {
-        outcomes.set(key, { status: "live", conditions: await fetchRunConditions(group) });
-      } catch (error) {
-        outcomes.set(key, { status: "error", message: error?.message || "Open-Meteo request failed" });
-      }
-    }
+    const { results: fetched } = await fetchConditionsForTargets(
+      workouts.map((workout) => ({ date: workout.date, location: resolveLocation(workout.location).key })),
+      today,
+    );
 
     const updates = [];
+    const snapshots = [];
     const results = [];
 
-    for (const workout of workouts) {
-      const station = resolveLocation(workout.location);
-      const key = `${workout.date}|${station.key}`;
-      const outcome = outcomes.get(key) || { status: "unavailable", message: "No date on this run" };
+    workouts.forEach((workout, index) => {
+      const outcome = fetched[index];
       const cached = workout.conditions || null;
+      const station = resolveLocation(workout.location);
 
       let status = outcome.status;
-      let conditions = outcome.conditions || cached;
+      let conditions = cached;
       let message = outcome.message;
 
       if (outcome.status === "live") {
-        updates.push({ id: workout.id, conditions: outcome.conditions, conditions_updated_at: outcome.conditions.fetched_at });
+        // Carry the last monday snapshot forward so the write throttle can read it.
+        conditions = {
+          ...outcome.conditions,
+          snapshot_at: cached?.snapshot_at ?? null,
+          snapshot_text: cached?.snapshot_text ?? null,
+        };
+        message = "";
       } else if (cached) {
+        const stamp = cached.fetched_at || workout.conditions_updated_at || null;
         status = "cached";
-        message = `Showing cached conditions from ${formatCachedAt(workout.conditions_updated_at)}`;
+        message = `Live weather is down (${outcome.message}). Showing the ${sourceLabel(
+          cached.source,
+        )} snapshot from ${asOfLabel(stamp)}, ${ageLabel(stamp)}.`;
       }
 
       results.push({
@@ -291,9 +291,19 @@ export const runConditions = createServerFn({ method: "POST" })
         location_label: station.label,
         status,
         conditions,
+        source: conditions?.source ?? null,
+        source_label: conditions ? sourceLabel(conditions.source) : "",
+        fetched_at: conditions?.fetched_at ?? workout.conditions_updated_at ?? null,
         message,
       });
-    }
+
+      if (status === "live") {
+        updates.push({ id: workout.id, conditions, conditions_updated_at: conditions.fetched_at });
+        if (workout.monday_item_id) snapshots.push({ workout, conditions });
+      }
+    });
+
+    if (snapshots.length) await pushWeatherSnapshots(snapshots);
 
     // Only the forecast cache: the caller already read these runs, so this write uses the
     // service role and athletes stay unable to edit training data.

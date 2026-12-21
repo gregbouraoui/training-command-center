@@ -1,13 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { requireUserRoute } from "@/lib/auth-middleware";
-import {
-  chicagoToday,
-  fetchRunConditions,
-  forecastPendingMessage,
-  isForecastable,
-  resolveLocation,
-} from "@/lib/weather.server";
+import { ageLabel, asOfLabel, sourceLabel } from "@/lib/weather-format";
+import { chicagoToday, fetchConditionsForTargets, resolveLocation } from "@/lib/weather.server";
 
 const Body = z.object({
   workout_ids: z.array(z.string().max(64)).max(8).optional(),
@@ -37,7 +32,7 @@ export const Route = createFileRoute("/api/agent/run-conditions")({
           const workout = await base44.entities.Workout.get(id).catch(() => null);
           if (!workout?.date) continue;
           targets.push({
-            workout_id: workout.id,
+            workout,
             title: workout.title,
             week_number: workout.week_number,
             date: workout.date,
@@ -46,7 +41,7 @@ export const Route = createFileRoute("/api/agent/run-conditions")({
         }
 
         if (parsed.data.date) {
-          targets.push({ date: parsed.data.date, location: parsed.data.location });
+          targets.push({ workout: null, date: parsed.data.date, location: parsed.data.location });
         }
 
         if (!targets.length) {
@@ -58,30 +53,52 @@ export const Route = createFileRoute("/api/agent/run-conditions")({
           });
         }
 
-        const results = [];
-        for (const target of targets.slice(0, 8)) {
+        const scoped = targets.slice(0, 8);
+        const { results: fetched } = await fetchConditionsForTargets(
+          scoped.map((target) => ({ date: target.date, location: target.location })),
+          today,
+        );
+
+        const results = scoped.map((target, index) => {
+          const outcome = fetched[index];
           const station = resolveLocation(target.location);
-          const base = { ...target, location_label: station.label };
+          const base = {
+            workout_id: target.workout?.id ?? null,
+            title: target.title,
+            week_number: target.week_number,
+            date: target.date,
+            location_label: station.label,
+          };
 
-          if (!isForecastable(target.date, today)) {
-            results.push({
-              ...base,
-              status: "unavailable",
-              message: forecastPendingMessage(target.date, today),
-            });
-            continue;
-          }
-
-          try {
-            results.push({
+          if (outcome.status === "live") {
+            return {
               ...base,
               status: "live",
-              conditions: await fetchRunConditions({ date: target.date, location: station.key }),
-            });
-          } catch (error) {
-            results.push({ ...base, status: "error", message: error?.message || "Open-Meteo request failed" });
+              source: sourceLabel(outcome.conditions.source),
+              fetched_at: outcome.conditions.fetched_at,
+              conditions: outcome.conditions,
+            };
           }
-        }
+
+          const cached = target.workout?.conditions || null;
+          if (cached) {
+            const stamp = cached.fetched_at || target.workout.conditions_updated_at || null;
+            const age = ageLabel(stamp);
+            return {
+              ...base,
+              status: "cached",
+              source: sourceLabel(cached.source),
+              fetched_at: stamp,
+              age,
+              message: `Live weather is unavailable (${outcome.message}). This is the cached ${sourceLabel(
+                cached.source,
+              )} snapshot from ${asOfLabel(stamp)}, ${age}.`,
+              conditions: cached,
+            };
+          }
+
+          return { ...base, status: outcome.status, message: outcome.message };
+        });
 
         return Response.json({ today, window: WINDOW, results });
       },

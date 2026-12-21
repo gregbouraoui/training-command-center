@@ -1,4 +1,5 @@
 import { CloudSun, Droplets, Thermometer, Wind } from "lucide-react";
+import { ageLabel, asOfLabel, sourceLabel } from "@/lib/weather-format";
 
 export default function ConditionsInline({ entry, loading }) {
   if (loading) {
@@ -31,7 +32,9 @@ export default function ConditionsInline({ entry, loading }) {
         {Math.round(summary.precip)}%
       </span>
       <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground/70">
-        {entry.conditions.location_label} 05–07 CT{entry.status === "cached" ? " · cached" : ""}
+        {entry.conditions.location_label} 05–07 CT · {sourceLabel(entry.conditions.source)} · as of{" "}
+        {asOfLabel(entry.conditions.fetched_at)}
+        {entry.status === "cached" ? ` · cached ${ageLabel(entry.conditions.fetched_at)}` : ""}
       </span>
     </div>
   );
