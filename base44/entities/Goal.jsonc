@@ -1,0 +1,116 @@
+{
+  "name": "Goal",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "description": "The monday category as written, e.g. Race, Habit, Job search"
+    },
+    "target_text": {
+      "type": "string",
+      "description": "Target as written on the board, e.g. Finish (no time goal)"
+    },
+    "target_value": {
+      "type": "number"
+    },
+    "current_value": {
+      "type": "number"
+    },
+    "progress": {
+      "type": "number",
+      "description": "Progress percent from the board"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "on_track",
+        "at_risk",
+        "achieved",
+        "missed"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "blue",
+        "red"
+      ]
+    },
+    "due_date": {
+      "type": "string",
+      "description": "YYYY-MM-DD"
+    },
+    "monday_item_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "title"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    }
+  }
+}

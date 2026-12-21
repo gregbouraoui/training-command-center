@@ -1,0 +1,126 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { RefreshCw } from "lucide-react";
+import { useEffect, useState } from "react";
+import PageTitle from "@/components/PageTitle";
+import WorkoutFilters from "@/components/workouts/WorkoutFilters";
+import WorkoutRow from "@/components/workouts/WorkoutRow";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { listWorkouts, runConditions } from "@/lib/server-fns";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/_authed/workouts")({
+  head: () => ({ meta: [{ title: "Workouts · Moab 50" }] }),
+  component: WorkoutsPage,
+});
+
+const VISIBLE_CONDITIONS = 12;
+
+function WorkoutsPage() {
+  const [type, setType] = useState("all");
+  const [status, setStatus] = useState("all");
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [conditions, setConditions] = useState({});
+
+  const listWorkoutsFn = useServerFn(listWorkouts);
+  const runConditionsFn = useServerFn(runConditions);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const { data, isFetching } = useQuery({
+    queryKey: ["workouts", type, status, debouncedSearch],
+    queryFn: () => listWorkoutsFn({ data: { type, status, search: debouncedSearch } }),
+  });
+
+  const forecast = useMutation({
+    mutationFn: (ids) => runConditionsFn({ data: { workoutIds: ids } }),
+    onSuccess: (result) => {
+      setConditions((previous) => {
+        const next = { ...previous };
+        for (const entry of result?.results || []) next[entry.workout_id] = entry;
+        return next;
+      });
+    },
+  });
+
+  const workouts = data?.workouts || [];
+  const visibleKey = workouts
+    .slice(0, VISIBLE_CONDITIONS)
+    .map((workout) => workout.id)
+    .join(",");
+
+  useEffect(() => {
+    if (!visibleKey) return;
+    forecast.mutate(visibleKey.split(","));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visibleKey]);
+
+  return (
+    <div>
+      <PageTitle
+        eyebrow="Session log"
+        title="Workouts"
+        description="Every run in the block, with the 05:00–07:00 forecast for the morning you are due out."
+        action={
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => forecast.mutate(visibleKey ? visibleKey.split(",") : [])}
+            disabled={forecast.isPending || !visibleKey}
+            className="h-9 gap-2 rounded-xl border-border/70 bg-card text-[11px] text-muted-foreground hover:text-foreground"
+          >
+            <RefreshCw className={cn("h-3.5 w-3.5", forecast.isPending && "animate-spin")} aria-hidden="true" />
+            Refresh forecast
+          </Button>
+        }
+      />
+
+      <WorkoutFilters
+        type={type}
+        onType={setType}
+        status={status}
+        onStatus={setStatus}
+        search={search}
+        onSearch={setSearch}
+      />
+
+      <div className="mt-4 flex items-center justify-between px-1">
+        <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-muted-foreground">
+          {isFetching && !data ? "Loading" : `${workouts.length} runs`}
+        </p>
+        <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-muted-foreground">
+          Forecast: Chicago / Moab, Central time
+        </p>
+      </div>
+
+      <section className="mt-2 overflow-hidden rounded-2xl border border-border/70 bg-card">
+        {!data && isFetching ? (
+          <div className="space-y-3 p-4">
+            {[0, 1, 2, 3, 4].map((row) => (
+              <Skeleton key={row} className="h-14 w-full rounded-xl" />
+            ))}
+          </div>
+        ) : workouts.length === 0 ? (
+          <p className="px-5 py-12 text-center text-[12.5px] text-muted-foreground">
+            No runs match these filters. Try another type or clear the search.
+          </p>
+        ) : (
+          workouts.map((workout) => (
+            <WorkoutRow
+              key={workout.id}
+              workout={workout}
+              condition={conditions[workout.id]}
+              loading={forecast.isPending && !conditions[workout.id]}
+            />
+          ))
+        )}
+      </section>
+    </div>
+  );
+}

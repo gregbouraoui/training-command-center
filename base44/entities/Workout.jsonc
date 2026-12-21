@@ -1,0 +1,149 @@
+{
+  "name": "Workout",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "date": {
+      "type": "string",
+      "description": "YYYY-MM-DD"
+    },
+    "week_number": {
+      "type": "number"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "long_run",
+        "easy_run",
+        "tempo",
+        "intervals",
+        "recovery",
+        "strength",
+        "cross_train",
+        "rest"
+      ],
+      "enumColors": [
+        "pink",
+        "blue",
+        "yellow",
+        "purple",
+        "gray",
+        "green",
+        "blue",
+        "gray"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "planned",
+        "completed",
+        "missed",
+        "skipped"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "red",
+        "gray"
+      ]
+    },
+    "planned_miles": {
+      "type": "number"
+    },
+    "completed_miles": {
+      "type": "number"
+    },
+    "location": {
+      "type": "string",
+      "enum": [
+        "chicago",
+        "moab"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow"
+      ],
+      "description": "Weather station used for run conditions"
+    },
+    "terrain": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "monday_item_id": {
+      "type": "string"
+    },
+    "conditions": {
+      "type": "object",
+      "description": "Last Open-Meteo result for 05:00-07:00 Central"
+    },
+    "conditions_updated_at": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "title"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    }
+  }
+}
