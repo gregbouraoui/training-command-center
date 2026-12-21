@@ -74,6 +74,10 @@
     "notes": {
       "type": "string"
     },
+    "athlete_email": {
+      "type": "string",
+      "description": "Email of the athlete this session belongs to. Empty means it is part of the shared plan."
+    },
     "monday_item_id": {
       "type": "string"
     },
@@ -98,8 +102,22 @@
         },
         {
           "user_condition": {
-            "role": "user"
+            "data.access_role": "coach"
           }
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.athlete_email": "{{user.email}}"
+        },
+        {
+          "data.athlete_email": {
+            "$exists": false
+          }
+        },
+        {
+          "data.athlete_email": ""
         }
       ]
     },
@@ -112,7 +130,7 @@
         },
         {
           "user_condition": {
-            "role": "user"
+            "data.access_role": "coach"
           }
         }
       ]
@@ -126,7 +144,7 @@
         },
         {
           "user_condition": {
-            "role": "user"
+            "data.access_role": "coach"
           }
         }
       ]
@@ -140,7 +158,7 @@
         },
         {
           "user_condition": {
-            "role": "user"
+            "data.access_role": "coach"
           }
         }
       ]

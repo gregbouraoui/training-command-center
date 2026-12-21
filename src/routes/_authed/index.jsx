@@ -9,6 +9,7 @@ import ConditionsCard from "@/components/dashboard/ConditionsCard";
 import LongRunChart from "@/components/dashboard/LongRunChart";
 import MileageChart from "@/components/dashboard/MileageChart";
 import RaceHero from "@/components/dashboard/RaceHero";
+import RoleNote from "@/components/dashboard/RoleNote";
 import StatGrid from "@/components/dashboard/StatGrid";
 import { daysUntilRace, formatRunDate, miles } from "@/lib/race";
 import { getDashboard, runConditions, syncMonday } from "@/lib/server-fns";
@@ -111,6 +112,8 @@ function DashboardPage() {
         syncing={sync.isPending}
         onSync={() => sync.mutate()}
       />
+
+      <RoleNote />
 
       <StatGrid items={stats} />
 

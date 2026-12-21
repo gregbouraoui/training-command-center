@@ -7,6 +7,22 @@
         "admin",
         "user"
       ]
+    },
+    "access_role": {
+      "type": "string",
+      "description": "Training role below admin: coach reads and edits all training data, athlete reads the shared plan and their own records. Only an admin can change it.",
+      "enum": [
+        "coach",
+        "athlete"
+      ],
+      "default": "athlete",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     }
   },
   "required": [

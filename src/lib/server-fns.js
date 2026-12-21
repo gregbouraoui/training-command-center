@@ -191,7 +191,13 @@ export const getGoals = createServerFn({ method: "GET" })
 
 export const syncMonday = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .handler(({ context }) => syncMondayBoards(context.getBase44()));
+  .handler(({ context }) => {
+    const access = context.user.access_role ?? context.user.data?.access_role;
+    if (context.user.role !== "admin" && access !== "coach") {
+      return { ok: false, error: "Only a coach or an admin can sync the plan from monday." };
+    }
+    return syncMondayBoards(context.getBase44());
+  });
 
 /**
  * Open-Meteo conditions for the 05:00–07:00 Central window of each requested run.
@@ -264,7 +270,9 @@ export const runConditions = createServerFn({ method: "POST" })
       });
     }
 
-    if (updates.length) await base44.entities.Workout.bulkUpdate(updates);
+    // Only the forecast cache: the caller already read these runs, so this write uses the
+    // service role and athletes stay unable to edit training data.
+    if (updates.length) await base44.asServiceRole.entities.Workout.bulkUpdate(updates);
 
     return { results, today };
   });
