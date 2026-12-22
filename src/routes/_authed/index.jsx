@@ -8,6 +8,7 @@ import CompletionCard from "@/components/dashboard/CompletionCard";
 import ConditionsCard from "@/components/dashboard/ConditionsCard";
 import LongRunChart from "@/components/dashboard/LongRunChart";
 import MileageChart from "@/components/dashboard/MileageChart";
+import MobilitySection from "@/components/dashboard/MobilitySection";
 import RaceHero from "@/components/dashboard/RaceHero";
 import RoleNote from "@/components/dashboard/RoleNote";
 import StatGrid from "@/components/dashboard/StatGrid";
@@ -164,6 +165,8 @@ function DashboardPage() {
           </div>
         </>
       )}
+
+      <MobilitySection today={data.today} weekNumber={currentWeek?.week_number} />
 
       <footer className="pt-2 text-center font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
         Training Command Center · v1.2 · data synced from monday.com
