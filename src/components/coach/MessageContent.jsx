@@ -1,4 +1,5 @@
 import ReactMarkdown from "react-markdown";
+import remarkLineBreaks from "@/components/coach/remarkLineBreaks";
 import { cn } from "@/lib/utils";
 
 // The coach writes WhatsApp-style bold with single asterisks; markdown needs doubles.
@@ -59,6 +60,8 @@ function Heading({ children }) {
 
 const MARKDOWN = {
   p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
+  // A soft line break gets a small gap, so each emoji-labeled line stands on its own.
+  br: () => <span aria-hidden="true" className="block h-1.5" />,
   ul: ({ children }) => <ul className="mb-2 list-disc space-y-1 pl-4 last:mb-0">{children}</ul>,
   ol: ({ children }) => <ol className="mb-2 list-decimal space-y-1 pl-4 last:mb-0">{children}</ol>,
   li: ({ children }) => <li className="leading-[1.65]">{children}</li>,
@@ -128,7 +131,7 @@ export default function MessageContent({ content, className }) {
         block.type === "table" ? (
           <Table key={index} header={block.header} rows={block.rows} />
         ) : (
-          <ReactMarkdown key={index} components={MARKDOWN}>
+          <ReactMarkdown key={index} components={MARKDOWN} remarkPlugins={[remarkLineBreaks]}>
             {block.value}
           </ReactMarkdown>
         ),

@@ -58,8 +58,6 @@ export default function ConditionsCard({ run, conditions, status = "unavailable"
             <WeatherChips conditions={conditions} status={status} includeTemp={false} />
           </div>
 
-          <FuelLine workout={run} feelsLike={summary.apparent} showNote className="mt-3" />
-
           {conditions.hourly?.length > 0 && (
             <div className="mt-3 flex gap-2">
               {conditions.hourly.map((hour) => (
@@ -74,11 +72,16 @@ export default function ConditionsCard({ run, conditions, status = "unavailable"
           )}
         </>
       ) : (
-        <div className="mt-4 flex items-center gap-2 rounded-xl border border-dashed border-border px-3 py-4 text-[11px] leading-snug text-muted-foreground">
-          <CloudSun className="h-4 w-4 shrink-0" aria-hidden="true" />
-          {message || "Open-Meteo forecasts reach 16 days out, so conditions appear closer to the run."}
+        <div className="mt-4 flex items-start gap-2 rounded-xl border border-dashed border-border px-3 py-4 text-[11px] leading-snug text-muted-foreground">
+          <CloudSun className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="min-w-0">
+            {message || "Forecasts reach 16 days out, so conditions appear closer to the run."}
+          </span>
         </div>
       )}
+
+      {/* Same fuel line as the Workouts list: it needs only the run, so it shows even without a forecast. */}
+      <FuelLine workout={run} feelsLike={summary?.apparent} showNote className="mt-3" />
 
       <div className="mt-4 flex items-center justify-between gap-3 border-t border-border/60 pt-3">
         <p className="text-[10px] leading-snug text-muted-foreground">
