@@ -28,7 +28,7 @@ export default function MileageChart({ weeks }) {
     <div>
       <div className="mb-3 flex items-center gap-4">
         <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-muted-foreground">
-          <span className="h-2 w-2 rounded-sm bg-secondary" aria-hidden="true" /> Planned
+          <span className="h-2 w-2 rounded-sm bg-chart-planned" aria-hidden="true" /> Planned
         </span>
         <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-muted-foreground">
           <span className="h-2 w-2 rounded-sm bg-primary" aria-hidden="true" /> Completed
@@ -41,7 +41,7 @@ export default function MileageChart({ weeks }) {
             <XAxis dataKey="label" tickLine={false} axisLine={false} tick={TICK} dy={6} interval={0} />
             <YAxis tickLine={false} axisLine={false} tick={TICK} width={42} />
             <Tooltip content={<Tip />} cursor={{ fill: "hsl(var(--accent))" }} />
-            <Bar dataKey="planned" fill="hsl(var(--secondary))" radius={[3, 3, 0, 0]} maxBarSize={20} />
+            <Bar dataKey="planned" fill="hsl(var(--chart-planned))" radius={[3, 3, 0, 0]} maxBarSize={20} />
             <Bar dataKey="completed" fill="hsl(var(--primary))" radius={[3, 3, 0, 0]} maxBarSize={20} />
           </BarChart>
         </ResponsiveContainer>

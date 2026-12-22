@@ -40,7 +40,7 @@ export default function CoachMessages({ messages, loading, error, onSend }) {
                 key={starter}
                 type="button"
                 onClick={() => onSend(starter)}
-                className="block w-full rounded-xl border border-border/70 bg-background/40 px-3 py-2 text-left text-[12.5px] text-muted-foreground transition-colors hover:text-foreground"
+                className="block w-full rounded-xl border border-border bg-card px-3 py-2 text-left text-[12.5px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
                 {starter}
               </button>

@@ -1,3 +1,16 @@
+// Personal job-search targets sync from the same monday board; they stay out of the training UI.
+const JOB_SEARCH = /(job|application|apply|networking|network|outreach|career|interview|recruiter)/i;
+
+/** Only training, race, health and recovery goals belong on screen. */
+export function isTrainingGoal(goal) {
+  const text = [goal?.title, goal?.category, goal?.description].filter(Boolean).join(" ");
+  return !JOB_SEARCH.test(text);
+}
+
+export function trainingGoals(goals) {
+  return (goals || []).filter(isTrainingGoal);
+}
+
 export const GOAL_STATUS_LABELS = {
   on_track: "On track",
   at_risk: "At risk",

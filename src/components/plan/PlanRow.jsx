@@ -20,7 +20,7 @@ export default function PlanRow({ week, isCurrent }) {
     <div
       className={cn(
         "grid gap-2 border-b border-border/60 px-4 py-3.5 last:border-b-0 md:grid-cols-12 md:items-center md:gap-3",
-        isCurrent && "bg-primary/[0.045]",
+        isCurrent && "bg-tint/70",
       )}
     >
       <div className="flex items-center gap-2 md:col-span-2">
@@ -37,7 +37,7 @@ export default function PlanRow({ week, isCurrent }) {
         {dates}
       </p>
 
-      <p className="text-[12px] leading-snug text-foreground/90 md:col-span-3">{week.focus || "—"}</p>
+      <p className="text-[12px] leading-snug text-foreground md:col-span-3">{week.focus || "—"}</p>
 
       <p className="hidden font-mono text-[11px] tabular-nums text-muted-foreground md:col-span-1 md:block md:text-right">
         {miles(week.long_run_miles)} mi

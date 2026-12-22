@@ -11,7 +11,7 @@ export default function WorkoutRow({ workout, condition, loading, onComplete, co
   const month = date ? date.toLocaleDateString("en-US", { timeZone: "UTC", month: "short" }) : "";
 
   return (
-    <div className="grid grid-cols-[42px_1fr] gap-3.5 border-b border-border/60 px-4 py-3.5 last:border-b-0 sm:grid-cols-[46px_1fr_auto] sm:items-start sm:gap-5">
+    <div className="grid grid-cols-[42px_1fr] gap-3.5 border-b border-border px-4 py-3.5 last:border-b-0 sm:grid-cols-[46px_1fr_auto] sm:items-start sm:gap-5">
       <div className="text-center">
         <p className="font-mono text-[8.5px] uppercase tracking-[0.14em] text-muted-foreground">{weekday}</p>
         <p className="font-mono text-lg tabular-nums leading-tight text-foreground">{day}</p>

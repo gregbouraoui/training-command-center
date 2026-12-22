@@ -73,10 +73,10 @@ const MARKDOWN = {
     </a>
   ),
   code: ({ children }) => (
-    <code className="rounded bg-background/60 px-1 py-0.5 font-mono text-[11.5px]">{children}</code>
+    <code className="rounded bg-secondary px-1 py-0.5 font-mono text-[11.5px] text-foreground">{children}</code>
   ),
   pre: ({ children }) => (
-    <pre className="mb-2 overflow-x-auto rounded-xl bg-background/60 p-3 font-mono text-[11.5px] last:mb-0">
+    <pre className="mb-2 overflow-x-auto rounded-xl bg-secondary p-3 font-mono text-[11.5px] text-foreground last:mb-0">
       {children}
     </pre>
   ),
@@ -92,14 +92,14 @@ const MARKDOWN = {
 
 function Table({ header, rows }) {
   return (
-    <div className="my-2 overflow-x-auto rounded-xl border border-border/70">
+    <div className="my-2 overflow-x-auto rounded-xl border border-border">
       <table className="w-full border-collapse text-[12px]">
         <thead>
-          <tr className="bg-background/50">
+          <tr className="bg-secondary">
             {header.map((cell, index) => (
               <th
                 key={index}
-                className="whitespace-nowrap border-b border-border/70 px-2.5 py-1.5 text-left font-heading font-semibold text-foreground"
+                className="whitespace-nowrap border-b border-border px-2.5 py-1.5 text-left font-heading font-semibold text-foreground"
               >
                 {cell}
               </th>

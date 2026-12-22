@@ -11,7 +11,7 @@ export default function WhatsAppLink({ className }) {
       rel="noreferrer"
       className={
         className ||
-        "inline-flex h-9 items-center gap-2 rounded-xl border border-border/70 bg-card px-3 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+        "inline-flex h-9 items-center gap-2 rounded-xl border border-border bg-card px-3 text-[11px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
       }
     >
       <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />

@@ -17,7 +17,7 @@ export default function WorkoutFilters({ type, onType, status, onStatus, search,
               "shrink-0 rounded-full border px-3 py-1.5 text-[11px] transition-colors",
               type === tab.value
                 ? "border-primary/40 bg-primary/12 text-primary"
-                : "border-border/70 text-muted-foreground hover:border-border hover:text-foreground",
+                : "border-border text-muted-foreground hover:border-primary/30 hover:text-foreground",
             )}
           >
             {tab.label}
@@ -35,11 +35,11 @@ export default function WorkoutFilters({ type, onType, status, onStatus, search,
             value={search}
             onChange={(event) => onSearch(event.target.value)}
             placeholder="Search runs by name"
-            className="h-9 rounded-xl border-border/70 bg-card pl-9 text-xs placeholder:text-muted-foreground/70"
+            className="h-9 rounded-xl border-border bg-card pl-9 text-xs placeholder:text-muted-foreground"
           />
         </div>
         <Select value={status} onValueChange={onStatus}>
-          <SelectTrigger className="h-9 w-full rounded-xl border-border/70 bg-card text-xs sm:w-44">
+          <SelectTrigger className="h-9 w-full rounded-xl border-border bg-card text-xs sm:w-44">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

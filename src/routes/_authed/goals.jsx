@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import PageTitle from "@/components/PageTitle";
 import GoalCard from "@/components/goals/GoalCard";
 import StatGrid from "@/components/dashboard/StatGrid";
+import { trainingGoals } from "@/lib/goal-meta";
 import { daysUntilRace } from "@/lib/race";
 import { getGoals } from "@/lib/server-fns";
 
@@ -12,7 +13,8 @@ export const Route = createFileRoute("/_authed/goals")({
 });
 
 function GoalsPage() {
-  const { goals } = Route.useLoaderData();
+  // Filtered once here, so the cards and every count below read the same list.
+  const goals = trainingGoals(Route.useLoaderData().goals);
   const achieved = goals.filter((goal) => goal.status === "achieved").length;
   const atRisk = goals.filter((goal) => goal.status === "at_risk").length;
 
@@ -30,7 +32,7 @@ function GoalsPage() {
             { label: "Goals", value: goals.length, unit: "tracked", hint: "Across the block" },
             { label: "Achieved", value: achieved, unit: "done", hint: "Already banked" },
             { label: "At risk", value: atRisk, unit: "flagged", hint: "Needs attention" },
-            { label: "Days to race", value: daysUntilRace(), unit: "days", hint: "Feb 27, 2027 · Moab" },
+            { label: "Days to race", value: daysUntilRace(), unit: "days", hint: "Feb 27, 2027 · Moab", tone: "warning" },
           ]}
         />
       </div>

@@ -10,7 +10,7 @@ export default function MessageBubble({ message }) {
       <div
         className={cn(
           "max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[13.5px]",
-          isUser ? "bg-primary/15 text-foreground" : "border border-border/60 bg-secondary text-foreground",
+          isUser ? "bg-primary text-primary-foreground" : "border border-border bg-card text-foreground shadow-sm",
         )}
       >
         {message.content &&

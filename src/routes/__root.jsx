@@ -17,7 +17,7 @@ export const Route = createRootRoute({
         name: "description",
         content: "Ten-week training command center for the Moab 50 mile ultra on February 27, 2027.",
       },
-      { name: "theme-color", content: "#0a0908" },
+      { name: "theme-color", content: "#f7f8fa" },
     ],
     // No icon link: the platform adds the app's logo when serving.
     links: [
@@ -40,7 +40,7 @@ function RootComponent() {
   return (
     <AuthProvider>
       <Outlet />
-      <Toaster />
+      <Toaster theme="light" />
     </AuthProvider>
   );
 }

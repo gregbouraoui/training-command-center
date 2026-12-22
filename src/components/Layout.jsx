@@ -16,7 +16,7 @@ function NavLinks({ compact = false, pathname }) {
             to={to}
             className={cn(
               "flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-colors",
-              compact && "shrink-0 border border-border/70 py-1.5 text-xs",
+              compact && "shrink-0 border border-border py-1.5 text-xs",
               active
                 ? "bg-primary/12 text-primary"
                 : "text-muted-foreground hover:bg-accent hover:text-foreground",
@@ -36,7 +36,7 @@ export default function Layout({ children }) {
 
   return (
     <div className="min-h-screen bg-background">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border/70 bg-card/30 px-4 py-6 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-card px-4 py-6 lg:flex">
         <div className="px-2">
           <Brand />
         </div>

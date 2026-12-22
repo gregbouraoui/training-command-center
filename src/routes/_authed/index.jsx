@@ -87,7 +87,7 @@ function DashboardPage() {
     : null;
 
   const stats = [
-    { label: "Days to race", value: daysUntilRace(), unit: "days", hint: "Feb 27, 2027 · Moab, Utah" },
+    { label: "Days to race", value: daysUntilRace(), unit: "days", hint: "Feb 27, 2027 · Moab, Utah", tone: "warning" },
     {
       label: "Miles this week",
       value: `${miles(currentWeek?.completed_miles || 0)} / ${miles(currentWeek?.planned_miles || 0)}`,
@@ -165,7 +165,7 @@ function DashboardPage() {
         </>
       )}
 
-      <footer className="pt-2 text-center font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground/60">
+      <footer className="pt-2 text-center font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
         Training Command Center · v1.2 · data synced from monday.com
       </footer>
     </div>

@@ -21,7 +21,7 @@ export default function CoachComposer({ onSend, disabled }) {
   };
 
   return (
-    <div className="border-t border-border/70 px-3 py-3">
+    <div className="border-t border-border px-3 py-3">
       <div className="flex items-end gap-2">
         <textarea
           value={value}
@@ -34,7 +34,7 @@ export default function CoachComposer({ onSend, disabled }) {
           }}
           rows={2}
           placeholder="Ask about a week, a run, or the forecast…"
-          className="max-h-32 min-h-[52px] flex-1 resize-none rounded-xl border border-border/70 bg-background px-3 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring"
+          className="max-h-32 min-h-[52px] flex-1 resize-none rounded-xl border border-border bg-card px-3 py-2 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring"
         />
         <Button
           type="button"
