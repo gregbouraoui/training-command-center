@@ -77,6 +77,8 @@ function DashboardPage() {
         title: `${TYPE_LABELS[nextRun.type] || "Run"} · ${miles(nextRun.planned_miles)} mi`,
         dateLabel: formatRunDate(nextRun.date, { weekday: true }),
         location_label: nextRun.location === "moab" ? "Moab, UT" : "Chicago, IL",
+        type: nextRun.type,
+        planned_miles: nextRun.planned_miles,
       }
     : null;
 
@@ -164,7 +166,7 @@ function DashboardPage() {
       )}
 
       <footer className="pt-2 text-center font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground/60">
-        Training Command Center · v1.1 · data synced from monday.com
+        Training Command Center · v1.2 · data synced from monday.com
       </footer>
     </div>
   );
