@@ -9,6 +9,7 @@ import WorkoutRow from "@/components/workouts/WorkoutRow";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listWorkouts, markWorkoutCompleted, runConditions } from "@/lib/server-fns";
+import { FUEL_NOTE } from "@/lib/fuel";
 import { isRun } from "@/lib/workout-meta";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -86,7 +87,7 @@ function WorkoutsPage() {
       <PageTitle
         eyebrow="Session log"
         title="Workouts"
-        description="Every run in the block, with the 05:00–07:00 forecast for the morning you are due out."
+        description="Every run in the block, with the 5–7 AM CT forecast for the morning you are due out."
         action={
           <Button
             type="button"
@@ -143,6 +144,8 @@ function WorkoutsPage() {
           ))
         )}
       </section>
+
+      <p className="mt-2 px-1 text-[10px] text-muted-foreground/70">{FUEL_NOTE}</p>
     </div>
   );
 }

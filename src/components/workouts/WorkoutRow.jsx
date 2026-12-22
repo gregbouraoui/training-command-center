@@ -31,15 +31,17 @@ export default function WorkoutRow({ workout, condition, loading, onComplete, co
           </span>
         </div>
 
-        <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10.5px] text-muted-foreground">
-          <span className="font-mono tabular-nums">{miles(workout.planned_miles)} mi</span>
+        <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-muted-foreground">
+          {Number(workout.planned_miles) > 0 ? (
+            <span className="font-mono tabular-nums">{miles(workout.planned_miles)} mi</span>
+          ) : null}
           {workout.week_number ? <span>Week {workout.week_number}</span> : null}
           {workout.terrain ? <span className="truncate">{workout.terrain}</span> : null}
         </div>
 
         {isRun(workout) ? (
-          <div className="mt-1.5">
-            <ConditionsInline entry={condition} loading={loading} />
+          <div className="mt-2">
+            <ConditionsInline entry={condition} loading={loading} workout={workout} />
           </div>
         ) : null}
       </div>

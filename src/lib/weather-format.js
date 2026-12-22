@@ -7,6 +7,23 @@ const SOURCE_LABELS = {
 
 export const sourceLabel = (source) => SOURCE_LABELS[source] || "Weather";
 
+const SHORT_LABELS = {
+  "open-meteo": "Open-Meteo",
+  nws: "NWS",
+};
+
+/** "NWS" or "Open-Meteo" for a compact source tag. */
+export const sourceShort = (source) => SHORT_LABELS[source] || "Weather";
+
+/** "05:00" -> "5 AM". */
+export function hourLabel(value) {
+  const hour = Number(String(value || "").slice(0, 2));
+  if (!Number.isFinite(hour)) return String(value || "");
+  const suffix = hour < 12 ? "AM" : "PM";
+  const display = hour % 12 === 0 ? 12 : hour % 12;
+  return `${display} ${suffix}`;
+}
+
 /** "4:58 PM CT" for the instant a forecast was fetched. */
 export function asOfLabel(iso) {
   const date = new Date(iso || "");
