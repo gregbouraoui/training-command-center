@@ -4,7 +4,7 @@ export default function CompletionCard({ rate, completed, total, breakdown }) {
   return (
     <div>
       <div className="flex items-end justify-between gap-3">
-        <p className="font-mono text-4xl tabular-nums leading-none tracking-tight text-foreground">
+        <p className="font-mono text-4xl tabular-nums leading-none tracking-tight text-primary">
           {rate}
           <span className="text-lg text-muted-foreground">%</span>
         </p>

@@ -25,7 +25,7 @@ export default function ToolCall({ toolCall }) {
   const params = parse(toolCall.arguments_string);
 
   return (
-    <div className="mt-2 rounded-lg border border-border/60 bg-background/40 px-2.5 py-1.5 text-[11px]">
+    <div className="mt-2 rounded-lg border border-border bg-secondary/60 px-2.5 py-1.5 text-[11px]">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
@@ -47,7 +47,7 @@ export default function ToolCall({ toolCall }) {
           <pre className="whitespace-pre-wrap break-words font-mono text-[10px] text-muted-foreground">
             {typeof params === "string" ? params : JSON.stringify(params ?? {}, null, 2)}
           </pre>
-          <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] text-foreground/80">
+          <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] text-foreground">
             {typeof results === "string" ? results : JSON.stringify(results ?? {}, null, 2)}
           </pre>
         </div>

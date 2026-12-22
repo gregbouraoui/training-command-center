@@ -68,8 +68,8 @@ export default function CoachChat() {
   };
 
   return (
-    <section className="mt-6 flex h-[68vh] min-h-[460px] flex-col overflow-hidden rounded-2xl border border-border/70 bg-card">
-      <header className="flex items-center justify-between gap-3 border-b border-border/70 px-4 py-2.5">
+    <section className="mt-6 flex h-[68vh] min-h-[460px] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+      <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5">
         <p className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-muted-foreground">Ultra Coach</p>
         <Button
           type="button"

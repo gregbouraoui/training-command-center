@@ -61,7 +61,7 @@ export default function ConditionsCard({ run, conditions, status = "unavailable"
           {conditions.hourly?.length > 0 && (
             <div className="mt-3 flex gap-2">
               {conditions.hourly.map((hour) => (
-                <div key={hour.time} className="flex-1 rounded-xl border border-border/70 px-2 py-1.5 text-center">
+                <div key={hour.time} className="flex-1 rounded-xl border border-border px-2 py-1.5 text-center">
                   <p className="text-[9.5px] uppercase tracking-[0.1em] text-muted-foreground">{hourLabel(hour.time)}</p>
                   <p className="mt-0.5 font-mono text-[13px] tabular-nums text-foreground">
                     {Math.round(hour.temperature)}°

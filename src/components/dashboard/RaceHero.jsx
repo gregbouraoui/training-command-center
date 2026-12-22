@@ -4,10 +4,10 @@ import { cn } from "@/lib/utils";
 
 export default function RaceHero({ days, weekLabel, phase, plannedMiles, onSync, syncing }) {
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-border/70 bg-card px-5 py-7 sm:px-9 sm:py-9">
+    <section className="relative overflow-hidden rounded-3xl border border-border bg-card px-5 py-7 shadow-sm sm:px-9 sm:py-9">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-20 -top-28 h-64 w-64 rounded-full bg-primary/12 blur-3xl"
+        className="pointer-events-none absolute -right-20 -top-28 h-64 w-64 rounded-full bg-tint blur-3xl"
       />
       <div
         aria-hidden="true"
@@ -19,7 +19,7 @@ export default function RaceHero({ days, weekLabel, phase, plannedMiles, onSync,
             Moab, Utah · Feb 27 2027 · 50 miles
           </p>
           <h1 className="mt-3.5 font-display text-[clamp(2.4rem,6.6vw,4rem)] leading-[0.95] tracking-tight text-foreground">
-            <span className="font-mono text-[0.6em] tabular-nums tracking-tight text-primary">{days}</span> days to
+            <span className="font-mono text-[0.6em] tabular-nums tracking-tight text-warning">{days}</span> days to
             the start line
           </h1>
           <p className="mt-3.5 max-w-md text-[13px] leading-relaxed text-muted-foreground">

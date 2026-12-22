@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 export default function Panel({ eyebrow, title, action, className, bodyClassName, children }) {
   return (
-    <section className={cn("rounded-2xl border border-border/70 bg-card p-5 sm:p-6", className)}>
+    <section className={cn("rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6", className)}>
       {(title || action) && (
         <header className="mb-5 flex items-start justify-between gap-4">
           <div className="min-w-0">

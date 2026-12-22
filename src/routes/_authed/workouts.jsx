@@ -94,7 +94,7 @@ function WorkoutsPage() {
             variant="outline"
             onClick={() => forecast.mutate(visibleKey ? visibleKey.split(",") : [])}
             disabled={forecast.isPending || !visibleKey}
-            className="h-9 gap-2 rounded-xl border-border/70 bg-card text-[11px] text-muted-foreground hover:text-foreground"
+            className="h-9 gap-2 rounded-xl border-border bg-card text-[11px] text-muted-foreground hover:bg-secondary hover:text-foreground"
           >
             <RefreshCw className={cn("h-3.5 w-3.5", forecast.isPending && "animate-spin")} aria-hidden="true" />
             Refresh forecast
@@ -120,7 +120,7 @@ function WorkoutsPage() {
         </p>
       </div>
 
-      <section className="mt-2 overflow-hidden rounded-2xl border border-border/70 bg-card">
+      <section className="mt-2 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
         {!data && isFetching ? (
           <div className="space-y-3 p-4">
             {[0, 1, 2, 3, 4].map((row) => (
@@ -145,7 +145,7 @@ function WorkoutsPage() {
         )}
       </section>
 
-      <p className="mt-2 px-1 text-[10px] text-muted-foreground/70">{FUEL_NOTE}</p>
+      <p className="mt-2 px-1 text-[10px] text-muted-foreground">{FUEL_NOTE}</p>
     </div>
   );
 }

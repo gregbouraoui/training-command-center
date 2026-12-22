@@ -50,7 +50,7 @@ function PlanPage() {
           No training weeks yet. Run the monday sync from the dashboard to pull the plan in.
         </p>
       ) : (
-        <section className="overflow-hidden rounded-2xl border border-border/70 bg-card">
+        <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
           <div className="hidden grid-cols-12 gap-3 border-b border-border/60 px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground md:grid">
             <span className="col-span-2">Week</span>
             <span className="col-span-3">Dates</span>

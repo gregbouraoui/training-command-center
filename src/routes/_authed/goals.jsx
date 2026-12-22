@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import PageTitle from "@/components/PageTitle";
 import GoalCard from "@/components/goals/GoalCard";
 import StatGrid from "@/components/dashboard/StatGrid";
+import { trainingGoals } from "@/lib/goal-meta";
 import { daysUntilRace } from "@/lib/race";
 import { getGoals } from "@/lib/server-fns";
 
@@ -12,7 +13,8 @@ export const Route = createFileRoute("/_authed/goals")({
 });
 
 function GoalsPage() {
-  const { goals } = Route.useLoaderData();
+  // Filtered once here, so the cards and every count below read the same list.
+  const goals = trainingGoals(Route.useLoaderData().goals);
   const achieved = goals.filter((goal) => goal.status === "achieved").length;
   const atRisk = goals.filter((goal) => goal.status === "at_risk").length;
 

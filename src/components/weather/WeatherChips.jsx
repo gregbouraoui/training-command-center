@@ -8,16 +8,11 @@ function Chip({ icon: Icon, children, emphasis = false }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] leading-none",
-        emphasis
-          ? "border-primary/25 bg-primary/10 text-foreground"
-          : "border-border/70 bg-background/50 text-muted-foreground",
+        "inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-tint px-2.5 py-1 text-[11px] leading-none text-primary",
+        emphasis && "font-medium",
       )}
     >
-      <Icon
-        className={cn("h-3 w-3 shrink-0", emphasis ? "text-primary" : "text-muted-foreground/70")}
-        aria-hidden="true"
-      />
+      <Icon className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
       {children}
     </span>
   );
@@ -28,7 +23,7 @@ export function WeatherSourceTag({ conditions, status }) {
 
   const cached = status === "cached";
   return (
-    <span className="text-[9.5px] uppercase tracking-[0.12em] text-muted-foreground/70">
+    <span className="text-[9.5px] uppercase tracking-[0.12em] text-muted-foreground">
       {WINDOW} · {sourceShort(conditions.source)} ·{" "}
       {cached ? `cached ${ageLabel(conditions.fetched_at)}` : asOfLabel(conditions.fetched_at)}
     </span>
