@@ -59,9 +59,10 @@ export default function LongRunChart({ runs }) {
           <Line
             type="monotone"
             dataKey="completed"
-            stroke="hsl(var(--chart-2))"
+            stroke="hsl(var(--primary))"
             strokeWidth={2}
-            dot={{ r: 3, fill: "hsl(var(--chart-2))", strokeWidth: 0 }}
+            strokeDasharray="4 4"
+            dot={{ r: 3, fill: "hsl(var(--primary))", strokeWidth: 0 }}
             connectNulls={false}
           />
         </ComposedChart>

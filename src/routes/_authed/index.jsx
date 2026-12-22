@@ -87,7 +87,7 @@ function DashboardPage() {
     : null;
 
   const stats = [
-    { label: "Days to race", value: daysUntilRace(), unit: "days", hint: "Feb 27, 2027 · Moab, Utah" },
+    { label: "Days to race", value: daysUntilRace(), unit: "days", hint: "Feb 27, 2027 · Moab, Utah", tone: "warning" },
     {
       label: "Miles this week",
       value: `${miles(currentWeek?.completed_miles || 0)} / ${miles(currentWeek?.planned_miles || 0)}`,

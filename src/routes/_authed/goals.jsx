@@ -32,7 +32,7 @@ function GoalsPage() {
             { label: "Goals", value: goals.length, unit: "tracked", hint: "Across the block" },
             { label: "Achieved", value: achieved, unit: "done", hint: "Already banked" },
             { label: "At risk", value: atRisk, unit: "flagged", hint: "Needs attention" },
-            { label: "Days to race", value: daysUntilRace(), unit: "days", hint: "Feb 27, 2027 · Moab" },
+            { label: "Days to race", value: daysUntilRace(), unit: "days", hint: "Feb 27, 2027 · Moab", tone: "warning" },
           ]}
         />
       </div>

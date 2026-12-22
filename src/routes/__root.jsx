@@ -40,7 +40,7 @@ function RootComponent() {
   return (
     <AuthProvider>
       <Outlet />
-      <Toaster />
+      <Toaster theme="light" />
     </AuthProvider>
   );
 }
